@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>MRCET Campus Connect</title>
+  <!-- Font Awesome Icons -->
+   <link rel="icon" type="image/png" href="title-logo.png">
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ================================================= -->
+  <!-- ================= LOGIN PAGE ==================== -->
+  <!-- ================================================= -->
+  <div id="loginPage" class="login-wrapper">
+
+    <!-- ===== LOGIN CARD ===== -->
+    <div class="login-card" id="loginCard">
+      <img src="title-logo.png" class="logo">
+      <h1 class="app-title">
+        MRCET<br>
+        Campus Connect
+      </h1>
+      <p class="subtitle">Login to continue</p>
+
+      <!-- role first -->
+      <select id="role">
+        <option value="Select user">---Select user---</option>
+        <option value="student">Student</option>
+        <option value="volunteer">Volunteer</option>
+        <option value="faculty">Faculty</option>
+        <option value="admin">Admin</option>
+      </select>
+      <input id="regId" placeholder="ID">
+      <input id="password" type="password" placeholder="Password">
+
+      <button onclick="login()">Login</button>
+
+       <!-- SIGNUP TEXT LINK -->
+      <p class="switch-text">
+        Not registered?
+        <span onclick="showSignup()">Sign up</span>
+      </p>
+    </div>
+
+
+
+    <!-- ===== SIGNUP CARD ===== -->
+    <div class="login-card hidden" id="signupCard">
+
+      <img src="title-logo.png" class="logo">
+      <h1 class="app-title">
+        Create<br>
+        Account
+      </h1>
+
+      <p class="subtitle">Register new user</p>
+
+      <select id="signupRole">
+        <option value="student">Student</option>
+      </select>
+      <input id="signupName" placeholder="Name">
+      <input id="signupId" placeholder="ID">
+      <input id="signupPass" type="password" placeholder="Password">
+
+      <button onclick="signup()">Sign Up</button>
+
+      <!-- LOGIN TEXT LINK -->
+      <p class="switch-text">
+        Already registered?
+        <span onclick="showLogin()">Login</span>
+      </p>
+    </div>
+
+  </div>
+
+
+
+  <!-- ================================================= -->
+  <!-- ================= DASHBOARD ===================== -->
+  <!-- ================================================= -->
+
+  <div id="dashboard" class="hidden">
+
+    <!-- HEADER BAR -->
+    <nav class="topbar">
+
+  <h2 id="roleTitle" class="dashboard-title"></h2>
+
+  <div class="user-info" onclick="openProfileModal()">
+  <i class="fa-solid fa-user"></i>
+  <span id="usernameDisplay"></span>
+</div>
+
+
+
+</nav>
+    <!-- ACTION BUTTONS -->
+    <div id="actionsContainer" class="actions-grid"></div>
+
+    <!-- DYNAMIC PAGES LOAD HERE -->
+    <div id="pageContainer" class="page hidden"></div>
+
+  </div>
+  <div id="uiMessage" class="ui-message hidden"></div>
+
+  <!-- GLOBAL MODAL -->
+<div id="globalModal" class="modal hidden">
+
+  <div class="modal-content">
+
+    <span class="close-btn" onclick="closeModal()">&times;</span>
+
+    <div id="modalBody"></div>
+
+  </div>
+
+</div>
+
+  <script src="script.js"></script>
+
+</body>
+
+</html>

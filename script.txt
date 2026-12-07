@@ -1,0 +1,347 @@
+/* =================================================
+   LOGIN ↔ SIGNUP SWITCH
+================================================= */
+
+function showSignup() {
+  loginCard.classList.add("hidden");
+  signupCard.classList.remove("hidden");
+}
+
+function showLogin() {
+  signupCard.classList.add("hidden");
+  loginCard.classList.remove("hidden");
+}
+
+
+/* =================================================
+   SIGNUP
+================================================= */
+
+function signup() {
+  const id = signupId.value;
+  const pass = signupPass.value;
+  const role = signupRole.value;
+
+  if (!id || !pass) return alert("Fill all fields");
+
+  localStorage.setItem(id, JSON.stringify({ password: pass, role }));
+
+  alert("Registered successfully!");
+  showLogin();
+}
+
+
+/* =================================================
+   LOGIN
+================================================= */
+function login() {
+
+  const id = document.getElementById("regId").value;
+  const pass = document.getElementById("password").value;
+  const role = document.getElementById("role").value;
+
+  const user = JSON.parse(localStorage.getItem(id));
+
+  if (!user || user.password !== pass || user.role !== role) {
+    alert("Invalid credentials");
+    return;
+  }
+
+  // ✅ store current user
+  localStorage.setItem("currentUser", id);
+
+  document.getElementById("loginPage").classList.add("hidden");
+  document.getElementById("dashboard").classList.remove("hidden");
+
+  loadDashboard(role);
+}
+
+
+/* =================================================
+   DASHBOARD ACTIONS
+================================================= */
+
+function loadDashboard(role) {
+  const currentUser = localStorage.getItem("currentUser");
+document.getElementById("usernameDisplay").innerText = currentUser;
+
+  const title = document.getElementById("roleTitle");
+  const container = document.getElementById("actionsContainer");
+
+  container.innerHTML = "";
+  title.innerText = role.toUpperCase() + " DASHBOARD";
+
+
+  let actions = [];
+
+  /* ===== STUDENT ===== */
+  if (role === "student") {
+    actions = [
+      { name: "Register Events", icon: "fa-calendar-check", page: showRegisterPage },
+      { name: "Give Reviews", icon: "fa-star", page: showReviewPage },
+      { name: "Suggestions", icon: "fa-lightbulb", page: showSuggestionPage }
+    ];
+  }
+
+  /* ===== VOLUNTEER ===== */
+  if (role === "volunteer") {
+    actions = [
+      { name: "Create Event", icon: "fa-plus-circle", page: showCreateEventPage },
+      { name: "Manage Registrations", icon: "fa-users", page: showManagePage },
+      { name: "Request Approval", icon: "fa-paper-plane", page: showApprovalPage }
+    ];
+  }
+
+  /* ===== FACULTY ===== */
+  if (role === "faculty") {
+    actions = [
+      { name: "Approve Events", icon: "fa-check-circle", page: showApprovalPage },
+      { name: "Monitor Events", icon: "fa-eye", page: showMonitorPage },
+      { name: "Reports", icon: "fa-chart-bar", page: showReportPage }
+    ];
+  }
+
+
+  /* ===== CREATE BUTTONS WITH ICONS ===== */
+  actions.forEach(a => {
+    const btn = document.createElement("button");
+
+    btn.className = "action-card";
+
+    btn.innerHTML =
+      `<i class="fa-solid ${a.icon}"></i> ${a.name}`;
+
+    btn.onclick = a.page;
+
+    container.appendChild(btn);
+  });
+
+
+  /* ===== LOGOUT BUTTON ===== */
+  const logout = document.createElement("button");
+
+  logout.className = "action-card logout-btn";
+
+  logout.innerHTML =
+    `<i class="fa-solid fa-right-from-bracket"></i> Logout`;
+
+  logout.onclick = logoutUser;
+
+  container.appendChild(logout);
+}
+
+/* =================================================
+   PAGE TEMPLATE LOADER
+================================================= */
+
+function loadPage(html) {
+  pageContainer.innerHTML = html;
+  pageContainer.classList.remove("hidden");
+}
+
+
+
+/* =================================================
+   STUDENT PAGES
+================================================= */
+
+function showRegisterPage() {
+
+  const events = JSON.parse(localStorage.getItem("events") || "[]");
+
+  let list = events.map(e =>
+    `<li>${e.name} - ${e.date} 
+      <button onclick="alert('Registered!')">Register</button>
+     </li>`).join("");
+
+  loadPage(`
+    <h3>Available Events</h3>
+    <ul>${list || "No events yet"}</ul>
+  `);
+}
+
+
+function showReviewPage() {
+  loadPage(`
+    <h3>Submit Review</h3>
+    <textarea id="reviewText" placeholder="Write review"></textarea>
+    <button onclick="alert('Review submitted')">Submit</button>
+  `);
+}
+
+
+function showSuggestionPage() {
+  loadPage(`
+    <h3>Suggestions</h3>
+    <textarea id="suggestText" placeholder="Your suggestion"></textarea>
+    <button onclick="alert('Suggestion sent')">Submit</button>
+  `);
+}
+
+
+
+/* =================================================
+   VOLUNTEER – CREATE EVENT FORM ⭐
+================================================= */
+
+function showCreateEventPage() {
+
+  loadPage(`
+    <h3>Create Event</h3>
+
+    <input id="eventName" placeholder="Event Name" required>
+    <input id="eventDate" type="date" required>
+    <input id="eventVenue" placeholder="Venue" required>
+
+    <button onclick="createEvent()">Create Event</button>
+  `);
+}
+
+
+function createEvent() {
+
+  const name = document.getElementById("eventName").value.trim();
+  const date = document.getElementById("eventDate").value.trim();
+  const venue = document.getElementById("eventVenue").value.trim();
+
+  // ✅ strong validation
+  if (name === "" || date === "" || venue === "") {
+    alert("Please fill all fields");
+    return;
+  }
+
+  let events = JSON.parse(localStorage.getItem("events") || "[]");
+
+  events.push({ name, date, venue });
+
+  localStorage.setItem("events", JSON.stringify(events));
+
+  alert("Event Created Successfully!");
+
+  // clear fields after success
+  document.getElementById("eventName").value = "";
+  document.getElementById("eventDate").value = "";
+  document.getElementById("eventVenue").value = "";
+}
+
+function showManagePage() {
+
+  const events = JSON.parse(localStorage.getItem("events") || "[]");
+
+  if (events.length === 0) {
+    loadPage("<h3>No events created yet</h3>");
+    return;
+  }
+
+  let rows = events.map((e, index) => `
+    <tr>
+      <td>${e.name}</td>
+      <td>${e.date}</td>
+      <td>${e.venue}</td>
+      <td>
+        <button class="edit-btn" onclick="editEvent(${index})">
+  <i class="fa-solid fa-pen"></i> Edit
+</button>
+
+<button class="delete-btn" onclick="deleteEvent(${index})">
+  <i class="fa-solid fa-trash"></i> Delete
+</button>
+
+      </td>
+    </tr>
+  `).join("");
+
+  loadPage(`
+    <h3>Manage Events</h3>
+
+    <table class="event-table">
+      <thead>
+        <tr>
+          <th>Event</th>
+          <th>Date</th>
+          <th>Venue</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows}
+      </tbody>
+    </table>
+  `);
+}
+
+
+function showApprovalPage() {
+  loadPage(`<h3>Approval requests shown here</h3>`);
+}
+function deleteEvent(index) {
+
+  const confirmDelete = confirm("Delete this event?");
+
+  if (!confirmDelete) return;
+
+  let events = JSON.parse(localStorage.getItem("events") || "[]");
+
+  events.splice(index, 1);
+
+  localStorage.setItem("events", JSON.stringify(events));
+
+  showManagePage(); // refresh table
+}
+function editEvent(index) {
+
+  let events = JSON.parse(localStorage.getItem("events") || "[]");
+
+  const event = events[index];
+
+  const newName = prompt("Edit Event Name", event.name);
+  if (newName === null) return;
+
+  const newDate = prompt("Edit Date (YYYY-MM-DD)", event.date);
+  if (newDate === null) return;
+
+  const newVenue = prompt("Edit Venue", event.venue);
+  if (newVenue === null) return;
+
+  events[index] = {
+    name: newName.trim(),
+    date: newDate.trim(),
+    venue: newVenue.trim()
+  };
+
+  localStorage.setItem("events", JSON.stringify(events));
+
+  showManagePage(); // refresh
+}
+
+
+
+/* =================================================
+   FACULTY PAGES
+================================================= */
+
+function showMonitorPage() {
+  loadPage(`<h3>Monitoring events...</h3>`);
+}
+
+function showReportPage() {
+  loadPage(`<h3>Reports will be generated here</h3>`);
+}
+
+
+
+/* =================================================
+   LOGOUT
+================================================= */
+function logoutUser() {
+
+  const confirmLogout = confirm("Are you sure you want to logout?");
+
+  if (!confirmLogout) return;
+
+  localStorage.removeItem("currentUser");
+
+  document.getElementById("dashboard").classList.add("hidden");
+  document.getElementById("loginPage").classList.remove("hidden");
+  document.getElementById("pageContainer").classList.add("hidden");
+}
